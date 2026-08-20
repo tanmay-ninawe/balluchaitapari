@@ -1,0 +1,1107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+﻿<title>Ballu Chai Tapari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Hind:wght@300;400;500;600&display=swap">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Deliberately single-theme: warm dark, like sitting at the tapri at dusk */
+  :root {
+    --bg: #150C06;
+    --accent: #E8943A;
+    --accent-border: rgba(232, 148, 58, 0.22);
+    --text: #F2DFC0;
+    --text-muted: #7A6048;
+    --text-soft: #B8956A;
+    --surface: rgba(16, 8, 3, 0.76);
+    --surface-light: rgba(255, 200, 100, 0.04);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hind', 'Noto Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image: url('image_1787067393728888.png');
+    background-size: cover;
+    background-position: center 40%;
+  }
+
+  .bg-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(21, 12, 6, 0.72) 0%,
+      rgba(21, 12, 6, 0.58) 35%,
+      rgba(21, 12, 6, 0.72) 70%,
+      rgba(21, 12, 6, 0.93) 100%
+    );
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 620px;
+    padding: 3rem 1.5rem 20rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Chai order button */
+  .chai-order-btn {
+    position: fixed;
+    bottom: 4.5rem;
+    left: 1.4rem;
+    z-index: 30;
+    background: rgba(232,148,58,0.12);
+    border: 1px solid rgba(232,148,58,0.35);
+    border-radius: 20px;
+    padding: 0.35rem 0.85rem;
+    font-family: 'Hind', sans-serif;
+    font-size: 0.72rem;
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .chai-order-btn:hover {
+    background: rgba(232,148,58,0.22);
+    transform: translateY(-1px);
+  }
+  .chai-order-btn:active { transform: scale(0.96); }
+
+  /* Toast */
+  .chai-toast {
+    position: fixed;
+    bottom: 7rem;
+    left: 1.4rem;
+    z-index: 40;
+    background: rgba(20,10,2,0.92);
+    border: 1px solid rgba(232,148,58,0.35);
+    border-radius: 14px;
+    padding: 0.65rem 1rem;
+    font-family: 'Hind', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    max-width: 220px;
+    line-height: 1.4;
+  }
+  .chai-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Rain toggle */
+  .rain-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1.4rem;
+    z-index: 30;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.5);
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .rain-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .rain-btn.active {
+    background: rgba(100,180,255,0.18);
+    border-color: rgba(100,180,255,0.5);
+    color: #90c8ff;
+    box-shadow: 0 0 12px rgba(100,180,255,0.3);
+  }
+  .rain-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .social-links {
+    position: fixed;
+    bottom: 1.2rem;
+    right: 1.4rem;
+    z-index: 30;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+    color: #fff;
+  }
+  .social-links a:hover { opacity: 1; }
+  .social-links svg { width: 18px; height: 18px; fill: currentColor; }
+
+  .status-bar {
+    position: fixed;
+    top: 1.1rem;
+    left: 1.4rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: rgba(242, 223, 192, 0.75);
+    font-family: 'Hind', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .status-sep {
+    opacity: 0.35;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4caf6e;
+    box-shadow: 0 0 6px rgba(76, 175, 110, 0.8);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.5; }
+  }
+
+  .eyebrow {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+    opacity: 0.85;
+  }
+
+  .h1-wrap {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .bidi {
+    position: absolute;
+    width: 54px;
+    height: 14px;
+    top: 0.22em;
+    right: 4%;
+    filter: drop-shadow(0 0 4px rgba(255, 107, 26, 0.8));
+  }
+
+  h1 {
+    font-family: 'Yatra One', serif;
+    font-size: clamp(3rem, 11vw, 5.5rem);
+    text-align: center;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin-bottom: 0.7rem;
+    padding-top: 0.2em;
+    background:
+      linear-gradient(105deg, transparent 30%, rgba(255,252,215,0.95) 50%, transparent 70%),
+      linear-gradient(to top, #F5E8CC 0%, #F0DDB8 55%, rgba(240,221,184,0.75) 82%, rgba(240,221,184,0.2) 96%, transparent 100%);
+    background-size: 300% 100%, 100% 100%;
+    background-position: -100% 0, 0 0;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter:
+      drop-shadow(0 0 6px rgba(232, 148, 58, 0.75))
+      drop-shadow(0 0 20px rgba(232, 148, 58, 0.35));
+  }
+
+  h1:hover {
+    animation: shimmerSweep 0.85s ease-out forwards;
+  }
+
+  @keyframes shimmerSweep {
+    0%   { background-position: -100% 0, 0 0; }
+    100% { background-position: 220%  0, 0 0; }
+  }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    h1 { animation: none; }
+  }
+
+  .chai-glass {
+    display: flex;
+    justify-content: center;
+    margin: 0.5rem 0 0.8rem;
+    filter:
+      drop-shadow(0 0 5px rgba(232, 148, 58, 0.9))
+      drop-shadow(0 0 14px rgba(232, 148, 58, 0.5));
+  }
+
+  .tagline {
+    font-size: 0.92rem;
+    color: var(--text-soft);
+    text-align: center;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    margin-bottom: 2rem;
+  }
+
+  footer {
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-top: 0.5rem;
+  }
+
+  .footer-name {
+    font-family: 'Yatra One', serif;
+    font-size: 0.9rem;
+    color: var(--accent);
+    opacity: 0.8;
+  }
+
+  .footer-tagline {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .footer-disclaimer {
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    opacity: 0.55;
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.4;
+  }
+
+  .footer-credit {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    opacity: 0.65;
+    letter-spacing: 0.03em;
+  }
+
+
+  /* Glassmorphic pill player */
+  .player {
+    width: 100%;
+    background: rgba(14, 7, 2, 0.35);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(232, 148, 58, 0.2);
+    border-radius: 22px;
+    padding: 0.75rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* Static wrapper — holds the ring shadow, never animates */
+  .vinyl-wrap {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(232,148,58,0.35), 0 4px 16px rgba(0,0,0,0.5);
+    transition: box-shadow 0.4s ease;
+  }
+  .vinyl-wrap.playing {
+    box-shadow: 0 0 0 2px #E8943A, 0 4px 16px rgba(0,0,0,0.5),
+                0 0 20px rgba(232,148,58,0.55), 0 0 44px rgba(232,148,58,0.2);
+  }
+
+  /* Spinning disc */
+  .vinyl {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    -webkit-mask-image: radial-gradient(circle at center, black 50%, transparent 51%);
+    mask-image: radial-gradient(circle at center, black 50%, transparent 51%);
+    background: #2a1a0a center/cover no-repeat;
+    animation: spin 8s linear infinite;
+    animation-play-state: paused;
+  }
+  .vinyl-wrap.playing .vinyl {
+    animation-play-state: running;
+  }
+
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Track info */
+  .track-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .track-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.16rem;
+  }
+
+  .track-artist {
+    font-size: 0.7rem;
+    color: var(--text-soft);
+    font-weight: 300;
+    margin-bottom: 0.62rem;
+    letter-spacing: 0.02em;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    width: 100%;
+  }
+
+  .time-stamp {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.12);
+    cursor: pointer;
+    position: relative;
+    border-radius: 9px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 9px;
+    transition: width 0.9s linear;
+    position: relative;
+  }
+
+  /* thumb dot — shows on hover */
+  .progress-wrap:hover { height: 4px; }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .progress-wrap:hover .progress-fill::after { opacity: 1; }
+
+  /* Control buttons */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .ctrl {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.16s, border-color 0.16s, transform 0.1s;
+    user-select: none;
+    padding: 0;
+  }
+
+  .ctrl:hover {
+    background: rgba(232,148,58,0.14);
+    border-color: rgba(232,148,58,0.3);
+    transform: scale(1.08);
+  }
+
+  .ctrl:active { transform: scale(0.93); }
+
+  .ctrl.play-btn {
+    width: 42px;
+    height: 42px;
+    background: var(--accent);
+    border-color: transparent;
+    color: #150C06;
+  }
+
+  .ctrl.play-btn:hover {
+    background: #f0a252;
+    transform: scale(1.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl { animation: none !important; }
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, calc(100vw - 2rem));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    z-index: 20;
+    padding-bottom: 0.8rem;
+  }
+
+  .quote-area {
+    width: 100%;
+    text-align: center;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .quote {
+    font-size: 0.88rem;
+    color: var(--text-soft);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.6;
+    transition: opacity 0.7s ease;
+    position: relative;
+    padding: 0 2rem;
+  }
+
+  .quote::before,
+  .quote::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 1px;
+    background: var(--accent-border);
+  }
+  .quote::before { right: 100%; margin-right: -2rem; }
+  .quote::after  { left:  100%; margin-left:  -2rem; }
+
+  .quote.fade { opacity: 0; }
+
+  footer {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.4;
+    text-align: center;
+  }
+
+  /* ── Side ad ─────────────────────────────────────────── */
+  .side-ad {
+    position: fixed;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 160px;
+    z-index: 15;
+  }
+
+  .side-ad-label {
+    font-size: 0.52rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.4;
+    padding: 0.3rem 0;
+    text-align: center;
+  }
+
+  .side-ad-inner { width: 100%; }
+
+  /* hide on screens too narrow to show it alongside content */
+  @media (max-width: 900px) {
+    .side-ad { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    main { padding: 2rem 1rem; }
+    .player { padding: 0.9rem 1rem; gap: 0.8rem; border-radius: 16px; }
+    .vinyl-wrap { width: 44px; height: 44px; }
+    .track-title { font-size: 0.82rem; }
+  }
+</style>
+
+<div class="bg-layer" aria-hidden="true"></div>
+
+<div class="status-bar">
+  <span id="liveClock"></span>
+  <span class="status-sep">|</span>
+  <span class="status-dot"></span>
+  <span id="listenerCount">—</span> listening
+</div>
+
+<main>
+  <p class="eyebrow">Ballu Chai Tapari Radio</p>
+  <button class="chai-order-btn" id="chaiOrderBtn" title="Ek cutting maango!">
+    ☕ Bhaiya, ek cutting!
+  </button>
+  <div class="h1-wrap">
+    <h1>बल्लू चाय टपरी</h1>
+    <svg class="bidi" viewBox="0 0 54 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- bidi body -->
+      <rect x="6" y="4" width="42" height="5" rx="2.5" fill="#8B5C2A"/>
+      <rect x="6" y="4" width="42" height="2.5" rx="2" fill="#A0703A" opacity="0.6"/>
+      <!-- tip wrap (leaf knot) -->
+      <ellipse cx="48" cy="6.5" rx="3.5" ry="2.8" fill="#5C3A10"/>
+      <!-- ember glow -->
+      <circle cx="6" cy="6.5" r="2.5" fill="#FF6B1A"/>
+      <circle cx="6" cy="6.5" r="1.4" fill="#FFD580"/>
+      <!-- ash tip -->
+      <rect x="1" y="5.5" width="5" height="2" rx="1" fill="#C8C0B0" opacity="0.85"/>
+      <!-- smoke -->
+      <path d="M4 5 Q3 2 4.5 0" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-linecap="round" fill="none">
+        <animate attributeName="opacity" values="0.35;0.6;0.35" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="d" values="M4 5 Q3 2 4.5 0;M4 5 Q5 2 3.5 0;M4 5 Q3 2 4.5 0" dur="2s" repeatCount="indefinite"/>
+      </path>
+    </svg>
+  </div>
+  <p class="tagline">Purane gaane &middot; ek cutting chai &middot; woh yaadein</p>
+  <div class="chai-glass" aria-hidden="true">
+    <svg width="38" height="56" viewBox="0 0 38 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- steam wisps -->
+      <path d="M13 10 Q11 6 13 2" stroke="rgba(232,148,58,0.55)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M19 8 Q17 4 19 0"  stroke="rgba(232,148,58,0.7)"  stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M25 10 Q23 6 25 2" stroke="rgba(232,148,58,0.55)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <!-- glass body (tapered cutting-chai shape) -->
+      <path d="M6 14 L32 14 L27 52 L11 52 Z" fill="rgba(232,148,58,0.08)" stroke="rgba(232,148,58,0.55)" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- chai liquid -->
+      <path d="M7.8 26 L30.2 26 L27 52 L11 52 Z" fill="rgba(180,90,20,0.35)"/>
+      <!-- foam/cream line -->
+      <line x1="8.5" y1="26" x2="29.5" y2="26" stroke="rgba(240,200,140,0.45)" stroke-width="1.2"/>
+      <!-- rim -->
+      <rect x="5" y="12" width="28" height="4" rx="2" fill="rgba(232,148,58,0.45)" stroke="rgba(232,148,58,0.65)" stroke-width="1"/>
+      <!-- base -->
+      <rect x="10" y="51" width="18" height="3" rx="1.5" fill="rgba(232,148,58,0.4)"/>
+    </svg>
+  </div>
+
+
+  <div class="bottom-bar">
+    <div class="quote-area">
+      <p class="quote" id="quote">Bhaiya, ek cutting chai...</p>
+    </div>
+
+    <div class="player">
+      <div class="vinyl-wrap" id="vinylWrap" aria-hidden="true">
+        <div class="vinyl" id="vinyl"></div>
+      </div>
+      <div class="track-info">
+        <div class="track-title" id="trackTitle">Ek Pyaar Ka Nagma Hai</div>
+        <div class="track-artist" id="trackArtist">Lata Mangeshkar</div>
+        <div class="progress-row">
+          <span class="time-stamp" id="timeCurrent">0:00</span>
+          <div class="progress-wrap"><div class="progress-fill" id="progress"></div></div>
+          <span class="time-stamp" id="timeDuration">0:00</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="ctrl" id="prevBtn" aria-label="Previous">
+          <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
+            <rect x="0" y="0" width="2" height="12" rx="1"/>
+            <path d="M9 0L3 6l6 6V0z"/>
+          </svg>
+        </button>
+        <button class="ctrl play-btn" id="playBtn" aria-label="Play">
+          <svg id="playIcon" width="12" height="14" viewBox="0 0 12 14" fill="currentColor">
+            <path d="M1 0l10 7-10 7V0z"/>
+          </svg>
+        </button>
+        <button class="ctrl" id="nextBtn" aria-label="Next">
+          <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
+            <rect x="8" y="0" width="2" height="12" rx="1"/>
+            <path d="M0 0l6 6-6 6V0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <p class="footer-name">बल्लू चाय टपरी</p>
+      <p class="footer-tagline">Ballu Chai Tapari &middot; Since forever</p>
+      <p class="footer-disclaimer">Audio streams via YouTube's embedded player. All rights with respective labels &amp; artists.</p>
+      <p class="footer-credit">Built while having chai &middot; T.S. Ninawe</p>
+    </footer>
+  </div>
+
+  <!-- Side floating ad: paste AdSense <ins> tag inside .side-ad-inner -->
+  <div class="side-ad" id="sideAd">
+    <span class="side-ad-label">Advertisement</span>
+    <div class="side-ad-inner">
+      <!-- AdSense ins tag goes here -->
+    </div>
+  </div>
+
+  <button class="rain-btn" id="rainBtn" aria-label="Toggle rain" title="Toggle rain">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 16.58A5 5 0 0018 7h-1.26A8 8 0 104 15.25"/><line x1="8" y1="19" x2="8" y2="21"/><line x1="12" y1="17" x2="12" y2="19"/><line x1="16" y1="19" x2="16" y2="21"/></svg>
+  </button>
+
+  <div class="social-links">
+    <a href="https://www.instagram.com/ninawe_tanmay" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/tanmay-ninawe" target="_blank" rel="noopener" aria-label="LinkedIn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+  </div>
+</main>
+
+<script>
+  // ── Clock ──────────────────────────────────────────────
+  const clockEl = document.getElementById('liveClock');
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'pm' : 'am';
+    h = h % 12 || 12;
+    clockEl.textContent = `${h}:${String(m).padStart(2,'0')} ${ampm}`;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  // ── Listeners ──────────────────────────────────────────
+  const listenerEl = document.getElementById('listenerCount');
+  let listeners = Math.floor(Math.random() * 200) + 280;
+  function updateListeners() {
+    listeners = Math.max(200, Math.min(600, listeners + Math.floor(Math.random() * 5) - 2));
+    listenerEl.textContent = listeners;
+  }
+  updateListeners();
+  setInterval(updateListeners, 4000);
+
+  // ── Quotes ─────────────────────────────────────────────
+  const quotes = [
+    "Bhaiya, ek cutting chai...",
+    "Yaar, purana waqt yaad aa gaya",
+    "Sab theek ho jayega, chai pi le",
+    "Aur sunao, kya chal raha hai?",
+    "Yahan time rukt hai, dost nahi jaate",
+    "Subah ki pehli chai, sabse pyaari hoti hai",
+    "Ek aur — kam cheeni, zyada masala",
+    "Tapri pe baithna, duniya dekhna",
+    "Jo baat chai mein hai, woh kisi mein nahi",
+    "Dil ko chain milta hai, purane gaano se",
+  ];
+  const quoteEl = document.getElementById('quote');
+  let quoteIdx = 0;
+  setInterval(() => {
+    quoteEl.classList.add('fade');
+    setTimeout(() => {
+      quoteIdx = (quoteIdx + 1) % quotes.length;
+      quoteEl.textContent = quotes[quoteIdx];
+      quoteEl.classList.remove('fade');
+    }, 700);
+  }, 5000);
+
+  // ── Track list ─────────────────────────────────────────
+  const tracks = [
+    { title: "Ek Pyaar Ka Nagma Hai",       artist: "Lata Mangeshkar" },
+    { title: "Yeh Shaam Mastani",            artist: "Kishore Kumar" },
+    { title: "Aaj Phir Jeene Ki Tamanna",    artist: "Lata Mangeshkar" },
+    { title: "Zindagi Ek Safar Hai Suhana",  artist: "Kishore Kumar" },
+    { title: "Raat Kali Ek Khwab Mein",      artist: "Mohammed Rafi" },
+    { title: "Chura Liya Hai Tumne Jo Dil",  artist: "Asha Bhosle & Rafi" },
+    { title: "Mere Sapno Ki Rani",           artist: "Kishore Kumar" },
+    { title: "Lag Ja Gale",                  artist: "Lata Mangeshkar" },
+    { title: "Tere Bina Zindagi Se",         artist: "Lata Mangeshkar" },
+    { title: "Pyar Diwana Hota Hai",         artist: "Kishore Kumar" },
+  ];
+
+  const PLAYLIST_ID = 'PLgObA3pAqvOh87Z03QG8Z4xE-uqlAWSBy';
+  const playIcon  = `<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M1 0l10 7-10 7V0z"/></svg>`;
+  const pauseIcon = `<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><rect x="1" y="0" width="4" height="14" rx="1"/><rect x="7" y="0" width="4" height="14" rx="1"/></svg>`;
+
+  const vinyl   = document.getElementById('vinyl');
+  const playBtn = document.getElementById('playBtn');
+  const titleEl = document.getElementById('trackTitle');
+  const artistEl   = document.getElementById('trackArtist');
+  const fillEl     = document.getElementById('progress');
+  const timeCurrentEl  = document.getElementById('timeCurrent');
+  const timeDurationEl = document.getElementById('timeDuration');
+
+  function fmt(s) {
+    s = Math.floor(s || 0);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  let playing = false, trackIdx = 0, progressSec = 0, progressTimer = null;
+  let ytPlayer = null, currentVideoId = null;
+
+  // ── Disc image ─────────────────────────────────────────
+  function setDiscImage(videoId) {
+    if (!videoId || videoId === currentVideoId) return;
+    currentVideoId = videoId;
+    const url = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    const img = new Image();
+    img.onload = () => {
+      vinyl.style.backgroundImage    = `url('${url}')`;
+      vinyl.style.backgroundSize     = 'cover';
+      vinyl.style.backgroundPosition = 'center';
+    };
+    img.src = url;
+  }
+
+  // ── UI helpers ─────────────────────────────────────────
+  const vinylWrap = document.getElementById('vinylWrap');
+  function setUI(isPlaying) {
+    playing = isPlaying;
+    vinylWrap.classList.toggle('playing', isPlaying);
+    playBtn.innerHTML = isPlaying ? pauseIcon : playIcon;
+    isPlaying ? startFakeProgress() : clearInterval(progressTimer);
+  }
+
+  function showTrack(idx) {
+    titleEl.style.opacity = '0';
+    setTimeout(() => {
+      titleEl.textContent  = tracks[idx].title;
+      artistEl.textContent = tracks[idx].artist;
+      titleEl.style.transition = 'opacity 0.4s';
+      titleEl.style.opacity = '1';
+    }, 280);
+    progressSec = 0;
+    fillEl.style.transition = 'none';
+    fillEl.style.width = '0%';
+  }
+
+  // ── Seek (click + drag) ────────────────────────────────
+  const progressWrap = document.querySelector('.progress-wrap');
+  let isSeeking = false;
+
+  function doSeek(clientX) {
+    if (!ytPlayer || !ytPlayer.getDuration) return;
+    const rect = progressWrap.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const duration = ytPlayer.getDuration();
+    if (!duration) return;
+    const seekTo = ratio * duration;
+    fillEl.style.transition = 'none';
+    fillEl.style.width = (ratio * 100) + '%';
+    timeCurrentEl.textContent = fmt(seekTo);
+    ytPlayer.seekTo(seekTo, true);
+    progressSec = Math.floor(seekTo);
+  }
+
+  progressWrap.addEventListener('mousedown', (e) => {
+    isSeeking = true;
+    doSeek(e.clientX);
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!isSeeking) return;
+    doSeek(e.clientX);
+  });
+  document.addEventListener('mouseup', () => { isSeeking = false; });
+
+  // touch support
+  progressWrap.addEventListener('touchstart', (e) => {
+    isSeeking = true;
+    doSeek(e.touches[0].clientX);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!isSeeking) return;
+    doSeek(e.touches[0].clientX);
+  }, { passive: true });
+  document.addEventListener('touchend', () => { isSeeking = false; });
+
+  function startFakeProgress() {
+    clearInterval(progressTimer);
+    progressTimer = setInterval(() => {
+      if (ytPlayer && ytPlayer.getCurrentTime) {
+        const cur = ytPlayer.getCurrentTime();
+        const dur = ytPlayer.getDuration();
+        if (dur > 0) {
+          fillEl.style.transition = 'width 0.9s linear';
+          fillEl.style.width = Math.min((cur / dur) * 100, 100) + '%';
+          progressSec = Math.floor(cur);
+          timeCurrentEl.textContent  = fmt(cur);
+          timeDurationEl.textContent = fmt(dur);
+        }
+      } else {
+        progressSec++;
+        fillEl.style.transition = 'width 0.9s linear';
+        fillEl.style.width = Math.min((progressSec / 240) * 100, 100) + '%';
+        timeCurrentEl.textContent = fmt(progressSec);
+      }
+      if (progressSec >= (ytPlayer?.getDuration?.() || 240)) {
+        trackIdx = (trackIdx + 1) % tracks.length;
+        showTrack(trackIdx);
+        progressSec = 0;
+      }
+    }, 1000);
+  }
+
+  // ── YouTube IFrame API (proper) ────────────────────────
+  // Hidden player div — needs real size for YT to initialise
+  const ytDiv = document.createElement('div');
+  ytDiv.id = 'yt-player-div';
+  ytDiv.style.cssText = 'position:fixed;width:320px;height:180px;bottom:0;right:0;opacity:0;pointer-events:none;z-index:-1;';
+  document.body.appendChild(ytDiv);
+
+  window.onYouTubeIframeAPIReady = function () {
+    ytPlayer = new YT.Player('yt-player-div', {
+      width: 320, height: 180,
+      playerVars: {
+        listType: 'playlist',
+        list: PLAYLIST_ID,
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        iv_load_policy: 3,
+        modestbranding: 1,
+        playsinline: 1,
+      },
+      events: {
+        onReady(e) {
+          // fires BEFORE play — get video ID and fill disc immediately
+          const vid = e.target.getVideoData()?.video_id;
+          setDiscImage(vid);
+        },
+        onStateChange(e) {
+          // update disc image on track change
+          const vid = ytPlayer.getVideoData()?.video_id;
+          setDiscImage(vid);
+          if (e.data === YT.PlayerState.ENDED) {
+            trackIdx = (trackIdx + 1) % tracks.length;
+            showTrack(trackIdx);
+          }
+        }
+      }
+    });
+  };
+
+  // ── Controls ───────────────────────────────────────────
+  showTrack(0);
+
+  playBtn.addEventListener('click', () => {
+    if (!ytPlayer) return;
+    if (playing) {
+      ytPlayer.pauseVideo();
+      setUI(false);
+    } else {
+      ytPlayer.playVideo();
+      setUI(true);
+    }
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    if (!ytPlayer) return;
+    trackIdx = (trackIdx - 1 + tracks.length) % tracks.length;
+    showTrack(trackIdx);
+    ytPlayer.previousVideo();
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (!ytPlayer) return;
+    trackIdx = (trackIdx + 1) % tracks.length;
+    showTrack(trackIdx);
+    ytPlayer.nextVideo();
+  });
+
+  // ── Chai Order Easter Egg ──────────────────────────────
+  const chaiOrderBtn = document.getElementById('chaiOrderBtn');
+  const toast = document.createElement('div');
+  toast.className = 'chai-toast';
+  document.body.appendChild(toast);
+
+  const chaiSequence = [
+    { msg: 'Haan bhaiya, ek second… 🫙', src: 'chai1.mp3' },
+    { msg: 'Chai ban rahi hai… 🔥',       src: 'chai2.mp3' },
+    { msg: 'Chai ready hai bhaiya! ☕',   src: 'Chai3.mp3' },
+    { msg: 'ये चाय गरम, गरमा गरम चाय! ☕', src: 'Chai4.mp3' },
+  ];
+
+  // pre-load all audio
+  const chaiAudios = chaiSequence.map(s => {
+    const a = new Audio(s.src);
+    a.preload = 'auto';
+    return a;
+  });
+
+  let chaiTimer = null;
+  chaiOrderBtn.addEventListener('click', () => {
+    clearTimeout(chaiTimer);
+    chaiOrderBtn.disabled = true;
+    chaiAudios.forEach(a => { a.pause(); a.currentTime = 0; });
+
+    const show = (msg) => { toast.textContent = msg; toast.classList.add('show'); };
+    const hide = () => toast.classList.remove('show');
+
+    let i = 0;
+    function next() {
+      if (i >= chaiSequence.length) {
+        chaiTimer = setTimeout(() => { hide(); chaiOrderBtn.disabled = false; }, 1800);
+        return;
+      }
+      const { msg } = chaiSequence[i];
+      const audio   = chaiAudios[i++];
+      show(msg);
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      audio.onended = () => setTimeout(next, 300);
+    }
+    next();
+  });
+
+  // ── Realistic Rain ─────────────────────────────────────
+  const rainBtn    = document.getElementById('rainBtn');
+  const playerElm  = document.querySelector('.player');
+
+  // one canvas above everything for rain + splashes
+  const rainCanvas = document.createElement('canvas');
+  rainCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25;';
+  document.body.appendChild(rainCanvas);
+  const rc = rainCanvas.getContext('2d');
+
+  let raining = false, rainRAF = null;
+  let drops = [], splashes = [];
+
+  function resizeRain() {
+    rainCanvas.width  = window.innerWidth;
+    rainCanvas.height = window.innerHeight;
+  }
+  resizeRain();
+  window.addEventListener('resize', resizeRain);
+
+  function makeDrop() {
+    const depth = Math.random() * 0.7 + 0.3;
+    return {
+      x:        Math.random() * (rainCanvas.width + 120) - 60,
+      y:        -Math.random() * rainCanvas.height,
+      depth,
+      len:      depth * 10 + 3,
+      spd:      depth * 8 + 3,
+      op:       depth * 0.4 + 0.06,
+      width:    depth * 0.5 + 0.1,
+      splashed: false,
+    };
+  }
+
+  function initDrops() {
+    drops = Array.from({ length: 280 }, () => {
+      const d = makeDrop();
+      d.y = Math.random() * rainCanvas.height; // scatter on start
+      return d;
+    });
+    splashes = [];
+    puddles  = [];
+  }
+
+  function getPlayerRect() {
+    return playerElm ? playerElm.getBoundingClientRect() : null;
+  }
+
+  function spawnSplash(x, y) {
+    splashes.push({ x, y, r: 0, maxR: Math.random() * 8 + 5, alpha: 0.5 });
+  }
+
+  function drawRainFrame() {
+    rc.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+    const pr = getPlayerRect();
+
+    // ── splashes ──
+    splashes.forEach(s => {
+      rc.globalAlpha = s.alpha * (1 - s.r / s.maxR);
+      rc.strokeStyle = 'rgba(200,230,255,0.9)';
+      rc.lineWidth   = 0.7;
+      rc.beginPath();
+      rc.ellipse(s.x, s.y, s.r * 1.4, s.r * 0.5, 0, 0, Math.PI * 2);
+      rc.stroke();
+      s.r     += 1.1;
+      s.alpha -= 0.06;
+    });
+    splashes = splashes.filter(s => s.alpha > 0 && s.r < s.maxR);
+
+    // ── drops ──
+    drops.forEach(d => {
+      rc.globalAlpha = d.op;
+      rc.strokeStyle = `rgba(180,220,255,1)`;
+      rc.lineWidth   = d.width;
+      rc.beginPath();
+      rc.moveTo(d.x, d.y);
+      rc.lineTo(d.x - d.len * 0.22, d.y + d.len);
+      rc.stroke();
+
+      d.y += d.spd;
+      d.x -= d.spd * 0.22;
+
+      // hit player top — spawn splash but let drop keep falling
+      if (pr && !d.splashed &&
+          d.y + d.len >= pr.top && d.y + d.len < pr.top + d.spd + 2 &&
+          d.x >= pr.left && d.x <= pr.right) {
+        if (Math.random() < 0.28) spawnSplash(d.x, pr.top);
+        d.splashed = true;
+      }
+
+      // off screen — reset
+      if (d.y > rainCanvas.height || d.x < -50) {
+        Object.assign(d, makeDrop());
+        d.y      = -d.len;
+        d.splashed = false;
+      }
+    });
+
+    rc.globalAlpha = 1;
+    if (raining) rainRAF = requestAnimationFrame(drawRainFrame);
+    else rc.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+  }
+
+  rainBtn.addEventListener('click', () => {
+    raining = !raining;
+    rainBtn.classList.toggle('active', raining);
+    if (raining) { initDrops(); drawRainFrame(); }
+    else { cancelAnimationFrame(rainRAF); rc.clearRect(0, 0, rainCanvas.width, rainCanvas.height); }
+  });
+
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>
